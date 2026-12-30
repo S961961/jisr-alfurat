@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مكتب جسور الفرات العقاري</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #162238;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --brand: #fbbf24;
+      --accent: #0ea5e9;
+      --wa: #22c55e;
+      --border: #2b3d5c;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Tahoma", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    #entry-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: radial-gradient(circle at top, #1e3a8a 0%, #0b1220 65%);
+    }
+
+    .welcome {
+      font-size: clamp(1.8rem, 4.5vw, 3rem);
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+
+    .brand-hero {
+      font-size: clamp(2.4rem, 6.5vw, 4.4rem);
+      font-weight: 900;
+      color: var(--brand);
+      margin: 0 0 34px;
+      text-shadow: 0 8px 28px rgba(251, 191, 36, 0.35);
+    }
+
+    .entry-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-visitor { background: var(--brand); color: #0b1220; }
+    .btn-admin { background: var(--accent); color: #fff; }
+    .btn-wa { background: var(--wa); color: #0b1220; }
+    .btn-ghost { background: #334155; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; padding: 7px 12px; font-size: 0.85rem; border: none; border-radius: 8px; cursor: pointer; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      text-align: right;
+    }
+
+    #app-screen { display: none; padding-bottom: 56px; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 18, 32, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-small { font-size: 1.3rem; font-weight: 900; color: var(--brand); }
+    .role-tag {
+      background: rgba(14, 165, 233, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(14, 165, 233, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .container { max-width: 1160px; margin: 24px auto; padding: 0 16px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .search-box {
+      display: flex;
+      flex: 1 1 310px;
+      gap: 8px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px;
+    }
+    .search-box input {
+      margin: 0;
+      border: none;
+      background: transparent;
+      padding: 6px;
+      flex: 1;
+    }
+    .search-box input:focus { outline: none; }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 16px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .filter-btn.active { background: var(--brand); color: #0b1220; border-color: var(--brand); }
+
+    .admin-panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .admin-panel.open { display: block; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      margin-top: 6px;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+
+    .help-note {
+      margin: 8px 0 0;
+      color: #94a3b8;
+      font-size: 0.85rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .media-box {
+      position: relative;
+      width: 100%;
+      height: 235px;
+      background: #020617;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .media-box img, .media-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .album-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(2, 6, 23, 0.72);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      width: 34px;
+      height: 34px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+    .album-prev { right: 8px; }
+    .album-next { left: 8px; }
+
+    .album-counter {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(2, 6, 23, 0.78);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      z-index: 2;
+    }
+
+    .album-dots {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      background: rgba(2, 6, 23, 0.6);
+      padding: 4px 8px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+    .album-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.4);
+    }
+    .album-dot.active { background: var(--brand); }
+
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .card-top-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      width: fit-content;
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--brand);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .code-badge {
+      width: fit-content;
+      background: rgba(14, 165, 233, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(14, 165, 233, 0.4);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      direction: ltr;
+    }
+    .desc { margin: 0; color: var(--muted); line-height: 1.65; white-space: pre-line; }
+    .card-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+    .wa-link { color: #4ade80; font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <section id="entry-screen">
+    <h1 class="welcome">أهلاً وسهلاً بكم</h1>
+    <p class="brand-hero">مكتب جسور الفرات العقاري</p>
+    <div class="entry-actions">
+      <button class="btn btn-visitor" onclick="enterAsVisitor()">دخول كزائر</button>
+      <button class="btn btn-admin" onclick="openAdminModal()">دخول كمدير</button>
+      <a class="btn btn-wa" href="https://wa.me/963991819812?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D9%83%D8%AA%D8%A8%20%D8%AC%D8%B3%D9%88%D8%B1%20%D8%A7%D9%84%D9%81%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B9%D9%82%D8%A7%D8%B1%D9%8A%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%B4%D9%82%D9%82" target="_blank" rel="noopener">واتساب المكتب</a>
+    </div>
+  </section>
+
+  <div id="admin-modal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin:0 0 8px;">تسجيل دخول المدير</h3>
+      <p style="margin:0 0 12px; color:#94a3b8; font-size:0.9rem;">
+        أدخل كلمة مرور المدير فقط (الحساب المثبت: saad@505.com).
+      </p>
+      <label style="display:block; margin-top:10px;">كلمة المرور</label>
+      <input id="admin-pass" type="password" placeholder="••••••••" />
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button id="admin-login-btn" class="btn btn-admin" onclick="confirmAdminEntry()">دخول</button>
+        <button class="btn btn-ghost" onclick="closeAdminModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <section id="app-screen">
+    <header>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span class="brand-small">مكتب جسور الفرات العقاري</span>
+        <span id="role-badge" class="role-tag">زائر</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn btn-wa" style="padding:9px 14px; font-size:0.9rem;" href="https://wa.me/963991819812?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D9%83%D8%AA%D8%A8%20%D8%AC%D8%B3%D9%88%D8%B1%20%D8%A7%D9%84%D9%81%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B9%D9%82%D8%A7%D8%B1%D9%8A" target="_blank" rel="noopener">واتساب</a>
+        <button id="toggle-panel-btn" class="btn btn-admin" style="display:none; padding:9px 14px; font-size:0.9rem;" onclick="toggleAdminPanel()">+ إضافة شقة</button>
+        <button id="switch-to-admin-btn" class="btn btn-ghost" style="padding:9px 14px; font-size:0.9rem;" onclick="openAdminModal()">دخول كمدير</button>
+        <button class="btn btn-ghost" style="padding:9px 14px; font-size:0.9rem;" onclick="backToEntry()">تغيير نوع الدخول</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <div id="admin-panel" class="admin-panel">
+        <h3 style="margin:0;">إضافة عرض شقة جديد</h3>
+        <div class="form-grid">
+          <select id="rooms-input">
+            <option value="غرفة وصالون">غرفة وصالون</option>
+            <option value="غرفتين وصالون">غرفتين وصالون</option>
+            <option value="ثلاث غرف وصالون">ثلاث غرف وصالون</option>
+            <option value="أربع غرف وصالون">أربع غرف وصالون</option>
+            <option value="خمس غرف وصالون">خمس غرف وصالون</option>
+          </select>
+
+          <input id="code-input" type="text" placeholder="رمز الشقة (اختياري، مثال: A5)" />
+          <input id="media-url-input" type="text" placeholder="روابط صور أو فيديو (اختياري، افصل بفاصلة)" />
+          <input id="media-file-input" type="file" accept="image/*,video/*" multiple />
+          <input id="price-input" type="text" placeholder="السعر أو المنطقة (اختياري)" />
+        </div>
+        <p class="help-note">
+          إذا تركت الرمز فارغاً يُولّد تلقائياً (A1، A2، ...). يمكنك تحديد صور وفيديوهات معاً في ألبوم واحد.
+        </p>
+
+        <textarea id="desc-input" placeholder="اكتب وصف الشقة هنا (يظهر أسفل الألبوم)..."></textarea>
+
+        <div style="margin-top:12px; display:flex; gap:10px;">
+          <button class="btn btn-visitor" onclick="addApartment()">نشر العرض</button>
+          <button class="btn btn-ghost" onclick="toggleAdminPanel()">إخفاء اللوحة</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="filters">
+          <button class="filter-btn active" onclick="selectRoom('الكل', this)">الكل</button>
+          <button class="filter-btn" onclick="selectRoom('غرفة وصالون', this)">غرفة وصالون</button>
+          <button class="filter-btn" onclick="selectRoom('غرفتين وصالون', this)">غرفتين وصالون</button>
+          <button class="filter-btn" onclick="selectRoom('ثلاث غرف وصالون', this)">ثلاث غرف وصالون</button>
+          <button class="filter-btn" onclick="selectRoom('أربع غرف وصالون', this)">أربع غرف وصالون</button>
+          <button class="filter-btn" onclick="selectRoom('خمس غرف وصالون', this)">خمس غرف وصالون</button>
+        </div>
+
+        <div class="search-box">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="ابحث برمز الشقة (مثال: A1) أو المنطقة..."
+            oninput="handleSearchInput()"
+          />
+          <button type="button" class="btn btn-ghost" style="padding:7px 12px; font-size:0.85rem;" onclick="clearSearch()">مسح</button>
+        </div>
+      </div>
+
+      <div id="apartments-grid" class="grid"></div>
+    </div>
+  </section>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      setDoc,
+      deleteDoc,
+      doc,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const ADMIN_FIXED_EMAIL = "saad@505.com";
+    const WA_PHONE = "963991819812";
+    const STORAGE_KEY = "jisr_al_furat_apartments_v3";
+    const COLLECTION_NAME = "apartments";
+
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+    
+const firebaseConfig = {
+  apiKey: "AIzaSyAV8FlWbiXkoWNlpYzCQQvKIlFVrYpH4k4",
+  authDomain: "jisr-alfurat-realestate-63144.firebaseapp.com",
+  projectId: "jisr-alfurat-realestate-63144",
+  storageBucket: "jisr-alfurat-realestate-63144.firebasestorage.app",
+  messagingSenderId: "350896487391",
+  appId: "1:350896487391:web:40f85b987a88a97b37e26a",
+  measurementId: "G-C5B0Z3FTE1"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let isAdmin = false;
+    let currentRoom = "الكل";
+    let searchQuery = "";
+    let apartmentsCache = [];
+    const albumIndices = {};
+
+    const seedData = [
+      {
+        id: 1,
+        code: "A1",
+        rooms: "غرفتين وصالون",
+        media: [
+          {
+            type: "image",
+            src: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80"
+          }
+        ],
+        price: "طابق 3 - تشطيب حديث",
+        desc: "شقة مشمسة بموقع قريب من الخدمات والمواصلات."
+      }
+    ];
+
+    function detectMediaType(src, mimeType = "") {
+      if (mimeType && mimeType.startsWith("video/")) return "video";
+      if (/\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i.test(src)) return "video";
+      if (/^data:video\//i.test(src)) return "video";
+      return "image";
+    }
+
+    function normalizeMedia(item) {
+      if (Array.isArray(item.media)) {
+        return item.media
+          .filter(m => m && m.src)
+          .map(m => ({
+            type: m.type === "video" ? "video" : detectMediaType(m.src),
+            src: m.src
+          }));
+      }
+      if (item.mediaSrc) {
+        return [{
+          type: item.mediaType === "video" ? "video" : detectMediaType(item.mediaSrc),
+          src: item.mediaSrc
+        }];
+      }
+      return [];
+    }
+
+    function normalizeCode(raw) {
+      return String(raw || "")
+        .trim()
+        .toUpperCase()
+        .replace(/^#/, "")
+        .replace(/[^A-Z0-9]/g, "");
+    }
+
+    function generateNextCode(list) {
+      const used = new Set(list.map(x => normalizeCode(x.code)));
+      let num = 1;
+      while (used.has(`A${num}`)) num += 1;
+      return `A${num}`;
+    }
+
+    function ensureCodes(list) {
+      const used = new Set();
+      return list.map(item => {
+        let code = normalizeCode(item.code);
+        if (!code || used.has(code)) {
+          let num = 1;
+          while (used.has(`A${num}`)) num += 1;
+          code = `A${num}`;
+        }
+        used.add(code);
+        return { ...item, code };
+      });
+    }
+
+    function loadLocalData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : seedData;
+        return ensureCodes(Array.isArray(parsed) ? parsed : seedData);
+      } catch {
+        return seedData;
+      }
+    }
+
+    function saveLocalData(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    async function fetchApartments() {
+      try {
+        const q = query(collection(db, COLLECTION_NAME), orderBy("id", "desc"));
+        const snap = await getDocs(q);
+        const docs = snap.docs.map(d => ({ id: Number(d.id) || d.data().id, ...d.data() }));
+        apartmentsCache = ensureCodes(docs);
+        saveLocalData(apartmentsCache);
+        return apartmentsCache;
+      } catch (err) {
+        console.warn("Firestore read fallback to localStorage:", err);
+        apartmentsCache = loadLocalData();
+        return apartmentsCache;
+      }
+    }
+
+    async function upsertApartment(item) {
+      await setDoc(doc(db, COLLECTION_NAME, String(item.id)), item);
+      const next = [item, ...loadLocalData().filter(x => x.id !== item.id)];
+      saveLocalData(next);
+    }
+
+    async function removeApartmentFromStorage(id) {
+      await deleteDoc(doc(db, COLLECTION_NAME, String(id)));
+      const next = loadLocalData().filter(x => x.id !== id);
+      saveLocalData(next);
+    }
+
+    function applyRoleUI() {
+      document.getElementById("role-badge").textContent = isAdmin ? "مدير" : "زائر";
+      document.getElementById("toggle-panel-btn").style.display = isAdmin ? "inline-flex" : "none";
+      document.getElementById("switch-to-admin-btn").style.display = isAdmin ? "none" : "inline-flex";
+      if (!isAdmin) document.getElementById("admin-panel").classList.remove("open");
+    }
+
+    function showApp() {
+      document.getElementById("entry-screen").style.display = "none";
+      document.getElementById("app-screen").style.display = "block";
+      renderApartments();
+    }
+
+    window.enterAsVisitor = function () {
+      isAdmin = false;
+      applyRoleUI();
+      showApp();
+    };
+
+    window.openAdminModal = function () {
+      document.getElementById("admin-modal").classList.add("open");
+      document.getElementById("admin-pass").value = "";
+      document.getElementById("admin-pass").focus();
+    };
+
+    window.closeAdminModal = function () {
+      document.getElementById("admin-modal").classList.remove("open");
+    };
+
+    window.confirmAdminEntry = async function () {
+      const pass = document.getElementById("admin-pass").value.trim();
+      if (!pass) {
+        alert("أدخل كلمة المرور.");
+        return;
+      }
+
+      const btn = document.getElementById("admin-login-btn");
+      btn.disabled = true;
+      btn.textContent = "جاري التحقق...";
+
+      try {
+        const cred = await signInWithEmailAndPassword(auth, ADMIN_FIXED_EMAIL, pass);
+        if (cred.user?.email?.toLowerCase() !== ADMIN_FIXED_EMAIL) {
+          await signOut(auth);
+          alert("هذا الحساب غير مخوّل بصلاحية المدير.");
+          return;
+        }
+        isAdmin = true;
+        closeAdminModal();
+        applyRoleUI();
+        showApp();
+        document.getElementById("admin-panel").classList.add("open");
+      } catch (err) {
+        console.error(err);
+        alert("كلمة المرور غير صحيحة أو تعذر تسجيل الدخول.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "دخول";
+      }
+    };
+
+    window.backToEntry = async function () {
+      if (auth.currentUser) {
+        try { await signOut(auth); } catch {}
+      }
+      isAdmin = false;
+      applyRoleUI();
+      document.getElementById("app-screen").style.display = "none";
+      document.getElementById("entry-screen").style.display = "flex";
+    };
+
+    window.toggleAdminPanel = function () {
+      if (!isAdmin) return;
+      document.getElementById("admin-panel").classList.toggle("open");
+    };
+
+    window.selectRoom = function (room, btn) {
+      currentRoom = room;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderApartments();
+    };
+
+    window.handleSearchInput = function () {
+      searchQuery = document.getElementById("search-input").value.trim().toLowerCase();
+      renderApartments();
+    };
+
+    window.clearSearch = function () {
+      searchQuery = "";
+      document.getElementById("search-input").value = "";
+      renderApartments();
+    };
+
+    function fileToDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
+    window.addApartment = async function () {
+      if (!isAdmin) return;
+      const rooms = document.getElementById("rooms-input").value;
+      const rawCode = normalizeCode(document.getElementById("code-input").value);
+      const rawUrls = document.getElementById("media-url-input").value.trim();
+      const files = Array.from(document.getElementById("media-file-input").files || []);
+      const price = document.getElementById("price-input").value.trim();
+      const desc = document.getElementById("desc-input").value.trim();
+
+      if (!desc) {
+        alert("يرجى كتابة وصف الشقة.");
+        return;
+      }
+
+      const list = await fetchApartments();
+      const code = rawCode || generateNextCode(list);
+
+      if (list.some(x => normalizeCode(x.code) === code)) {
+        alert(`رمز الشقة (${code}) مستخدم مسبقاً. أدخل رمزاً آخر أو اتركه فارغاً للتوليد التلقائي.`);
+        return;
+      }
+
+      const media = [];
+      if (rawUrls) {
+        const urls = rawUrls.split(",").map(u => u.trim()).filter(Boolean);
+        for (const src of urls) media.push({ type: detectMediaType(src), src });
+      }
+
+      for (const file of files) {
+        const src = await fileToDataURL(file);
+        media.push({ type: detectMediaType(src, file.type), src });
+      }
+
+      const newId = Date.now();
+      const newItem = { id: newId, code, rooms, media, price, desc };
+
+      try {
+        await upsertApartment(newItem);
+      } catch (err) {
+        console.error(err);
+        alert("تعذر حفظ العرض في Firestore (تحقق من قواعد الأمان أو حجم الملفات).");
+        return;
+      }
+
+      albumIndices[newId] = 0;
+      document.getElementById("code-input").value = "";
+      document.getElementById("media-url-input").value = "";
+      document.getElementById("media-file-input").value = "";
+      document.getElementById("price-input").value = "";
+      document.getElementById("desc-input").value = "";
+      await fetchApartments();
+      renderApartments();
+    };
+
+    window.deleteApartment = async function (id) {
+      if (!isAdmin) return;
+      delete albumIndices[id];
+      try {
+        await removeApartmentFromStorage(id);
+      } catch (err) {
+        console.error(err);
+        alert("تعذر حذف العرض من Firestore.");
+        return;
+      }
+      await fetchApartments();
+      renderApartments();
+    };
+
+    window.changeSlide = function (cardId, delta) {
+      const item = apartmentsCache.find(x => x.id === cardId);
+      if (!item) return;
+      const media = normalizeMedia(item);
+      if (media.length <= 1) return;
+      const current = albumIndices[cardId] || 0;
+      const nextIndex = (current + delta + media.length) % media.length;
+      window.setSlide(cardId, nextIndex);
+    };
+
+    window.setSlide = function (cardId, index) {
+      const box = document.getElementById(`media-box-${cardId}`);
+      const item = apartmentsCache.find(x => x.id === cardId);
+      if (!box || !item) return;
+
+      const media = normalizeMedia(item);
+      if (!media.length) return;
+
+      box.querySelectorAll("video").forEach(v => v.pause());
+      const safeIndex = Math.max(0, Math.min(index, media.length - 1));
+      albumIndices[cardId] = safeIndex;
+      const currentMedia = media[safeIndex];
+
+      const mediaTag = currentMedia.type === "video"
+        ? `<video src="${currentMedia.src}" controls playsinline preload="metadata"></video>`
+        : `<img src="${currentMedia.src}" alt="${escapeHtml(item.rooms)}" />`;
+
+      const controlsHtml = media.length > 1
+        ? `
+          <span class="album-counter">${safeIndex + 1} / ${media.length}</span>
+          <button type="button" class="album-nav album-prev" onclick="changeSlide(${cardId}, -1)" aria-label="السابق">›</button>
+          <button type="button" class="album-nav album-next" onclick="changeSlide(${cardId}, 1)" aria-label="التالي">‹</button>
+          <div class="album-dots">
+            ${media.map((_, i) => `<button type="button" class="album-dot ${i === safeIndex ? "active" : ""}" onclick="setSlide(${cardId}, ${i})" aria-label="عنصر ${i + 1}"></button>`).join("")}
+          </div>
+        `
+        : "";
+
+      box.innerHTML = `${mediaTag}${controlsHtml}`;
+    };
+
+    function renderApartments() {
+      const grid = document.getElementById("apartments-grid");
+      const list = apartmentsCache.filter(item => {
+        const roomOk = currentRoom === "الكل" ? true : item.rooms === currentRoom;
+        if (!roomOk) return false;
+        if (!searchQuery) return true;
+        const hay = [item.code || "", item.rooms || "", item.price || "", item.desc || ""].join(" ").toLowerCase();
+        return hay.includes(searchQuery);
+      });
+
+      if (!list.length) {
+        const msg = searchQuery
+          ? `لا توجد شقة مطابقة للبحث "${escapeHtml(searchQuery)}" في قسم "${escapeHtml(currentRoom)}".`
+          : `لا توجد عروض في قسم "${escapeHtml(currentRoom)}".`;
+        grid.innerHTML = `<p style="color:#94a3b8;">${msg}</p>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(item => {
+        const media = normalizeMedia(item);
+        const initialContent = media.length
+          ? `<span style="color:#64748b;">جاري التحميل...</span>`
+          : `<span style="color:#64748b;">بدون وسائط</span>`;
+
+        const waMsg = encodeURIComponent(`مرحباً مكتب جسور الفرات العقاري، أستفسر عن شقة ${item.code} (${item.rooms}): ${item.desc}`);
+        const waBtn = `<a class="wa-link" href="https://wa.me/${WA_PHONE}?text=${waMsg}" target="_blank" rel="noopener">مراسلة واتساب</a>`;
+        const deleteBtn = isAdmin ? `<button class="btn-danger" onclick="deleteApartment(${item.id})">حذف</button>` : "";
+
+        return `
+          <article class="card">
+            <div id="media-box-${item.id}" class="media-box">${initialContent}</div>
+            <div class="card-body">
+              <div class="card-top-badges">
+                <span class="badge">${escapeHtml(item.rooms)}</span>
+                <span class="code-badge">${escapeHtml(item.code)}</span>
+              </div>
+              <p class="desc">${escapeHtml(item.desc)}</p>
+              <div class="card-footer">
+                <span>${escapeHtml(item.price || "مكتب جسور الفرات العقاري")}</span>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  ${waBtn}
+                  ${deleteBtn}
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      list.forEach(item => {
+        if (normalizeMedia(item).length) {
+          window.setSlide(item.id, albumIndices[item.id] || 0);
+        }
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      isAdmin = Boolean(user && user.email && user.email.toLowerCase() === ADMIN_FIXED_EMAIL);
+      applyRoleUI();
+      await fetchApartments();
+      if (document.getElementById("app-screen").style.display === "block") {
+        renderApartments();
+      }
+    });
+  </script>
+</body>
+</html>
