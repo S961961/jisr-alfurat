@@ -16,7 +16,7 @@
       --border: #2b3d5c;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: "Tahoma", "Segoe UI", sans-serif;
@@ -68,12 +68,22 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 6px;
     }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-visitor { background: var(--brand); color: #0b1220; }
     .btn-admin { background: var(--accent); color: #fff; }
     .btn-wa { background: var(--wa); color: #0b1220; }
     .btn-ghost { background: #334155; color: #fff; }
-    .btn-danger { background: #dc2626; color: #fff; padding: 7px 12px; font-size: 0.85rem; border: none; border-radius: 8px; cursor: pointer; }
+    .btn-danger {
+      background: #dc2626;
+      color: #fff;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
 
     .modal-backdrop {
       display: none;
@@ -182,6 +192,14 @@
     }
     .admin-panel.open { display: block; }
 
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -205,6 +223,76 @@
       margin: 8px 0 0;
       color: #94a3b8;
       font-size: 0.85rem;
+    }
+
+    .selected-files-box {
+      margin-top: 12px;
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: none;
+    }
+    .selected-files-box.has-files { display: block; }
+
+    .selected-files-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .selected-files-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .file-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .file-thumb {
+      width: 100%;
+      height: 92px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #020617;
+    }
+    .file-name {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      direction: ltr;
+      text-align: left;
+    }
+    .file-remove-btn {
+      width: 100%;
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .upload-status {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: #7dd3fc;
+      min-height: 20px;
     }
 
     .grid {
@@ -349,7 +437,10 @@
 
   <div id="admin-modal" class="modal-backdrop">
     <div class="modal">
-      <h3 style="margin:0 0 8px;">تسجيل دخول المدير</h3>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+        <h3 style="margin:0;">تسجيل دخول المدير</h3>
+        <button class="btn btn-ghost" style="padding:6px 12px; font-size:0.85rem;" onclick="stepBack()">← رجوع</button>
+      </div>
       <p style="margin:0 0 12px; color:#94a3b8; font-size:0.9rem;">
         أدخل كلمة مرور المدير فقط (الحساب المثبت: saad@505.com).
       </p>
@@ -365,6 +456,7 @@
   <section id="app-screen">
     <header>
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-ghost" style="padding:8px 12px; font-size:0.88rem;" onclick="stepBack()">← رجوع</button>
         <span class="brand-small">مكتب جسور الفرات العقاري</span>
         <span id="role-badge" class="role-tag">زائر</span>
       </div>
@@ -378,7 +470,10 @@
 
     <div class="container">
       <div id="admin-panel" class="admin-panel">
-        <h3 style="margin:0;">إضافة عرض شقة جديد</h3>
+        <div class="panel-header">
+          <h3 style="margin:0;">إضافة عرض شقة جديد</h3>
+          <button class="btn btn-ghost" style="padding:7px 12px; font-size:0.85rem;" onclick="stepBack()">← رجوع للقائمة</button>
+        </div>
         <div class="form-grid">
           <select id="rooms-input">
             <option value="غرفة وصالون">غرفة وصالون</option>
@@ -390,18 +485,27 @@
 
           <input id="code-input" type="text" placeholder="رمز الشقة (اختياري، مثال: A5)" />
           <input id="media-url-input" type="text" placeholder="روابط صور أو فيديو (اختياري، افصل بفاصلة)" />
-          <input id="media-file-input" type="file" accept="image/*,video/*" multiple />
+          <input id="media-file-input" type="file" accept="image/*" multiple onchange="handleFilesSelected(event)" />
           <input id="price-input" type="text" placeholder="السعر أو المنطقة (اختياري)" />
         </div>
         <p class="help-note">
-          إذا تركت الرمز فارغاً يُولّد تلقائياً (A1، A2، ...). يمكنك تحديد صور وفيديوهات معاً في ألبوم واحد.
+          إذا تركت الرمز فارغاً يُولّد تلقائياً (A1، A2، ...). الصور تُضغط تلقائياً للنشر المجاني، وللفيديوهات يُفضّل وضع روابط مباشرة.
         </p>
 
-        <textarea id="desc-input" placeholder="اكتب وصف الشقة هنا (يظهر أسفل الألبوم)..."></textarea>
+        <div id="selected-files-box" class="selected-files-box">
+          <div class="selected-files-header">
+            <span id="selected-files-count">الملفات المختارة: 0</span>
+            <button type="button" class="btn btn-ghost" style="padding:5px 10px; font-size:0.8rem;" onclick="clearSelectedFiles()">مسح جميع الملفات</button>
+          </div>
+          <div id="selected-files-list" class="selected-files-list"></div>
+        </div>
 
-        <div style="margin-top:12px; display:flex; gap:10px;">
-          <button class="btn btn-visitor" onclick="addApartment()">نشر العرض</button>
-          <button class="btn btn-ghost" onclick="toggleAdminPanel()">إخفاء اللوحة</button>
+        <textarea id="desc-input" placeholder="اكتب وصف الشقة هنا (يظهر أسفل الألبوم)..."></textarea>
+        <div id="upload-status" class="upload-status"></div>
+
+        <div style="margin-top:8px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="publish-btn" class="btn btn-visitor" onclick="addApartment()">نشر العرض</button>
+          <button class="btn btn-ghost" onclick="stepBack()">إخفاء اللوحة</button>
         </div>
       </div>
 
@@ -454,17 +558,15 @@
     const STORAGE_KEY = "jisr_al_furat_apartments_v3";
     const COLLECTION_NAME = "apartments";
 
-    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-    
-const firebaseConfig = {
-  apiKey: "AIzaSyAV8FlWbiXkoWNlpYzCQQvKIlFVrYpH4k4",
-  authDomain: "jisr-alfurat-realestate-63144.firebaseapp.com",
-  projectId: "jisr-alfurat-realestate-63144",
-  storageBucket: "jisr-alfurat-realestate-63144.firebasestorage.app",
-  messagingSenderId: "350896487391",
-  appId: "1:350896487391:web:40f85b987a88a97b37e26a",
-  measurementId: "G-C5B0Z3FTE1"
-};
+    const firebaseConfig = {
+      apiKey: "AIzaSyAV8FlWbiXkoWNlpYzCQQvKIlFVrYpH4k4",
+      authDomain: "jisr-alfurat-realestate-63144.firebaseapp.com",
+      projectId: "jisr-alfurat-realestate-63144",
+      storageBucket: "jisr-alfurat-realestate-63144.firebasestorage.app",
+      messagingSenderId: "350896487391",
+      appId: "1:350896487391:web:40f85b987a88a97b37e26a",
+      measurementId: "G-C5B0Z3FTE1"
+    };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -474,6 +576,8 @@ const firebaseConfig = {
     let currentRoom = "الكل";
     let searchQuery = "";
     let apartmentsCache = [];
+    let pendingFiles = [];
+    let previewUrls = [];
     const albumIndices = {};
 
     const seedData = [
@@ -605,6 +709,70 @@ const firebaseConfig = {
       renderApartments();
     }
 
+    function syncFileInputFromPending() {
+      const input = document.getElementById("media-file-input");
+      try {
+        const dt = new DataTransfer();
+        pendingFiles.forEach(file => dt.items.add(file));
+        input.files = dt.files;
+      } catch {
+        if (!pendingFiles.length) input.value = "";
+      }
+    }
+
+    function revokePreviewUrls() {
+      previewUrls.forEach(url => URL.revokeObjectURL(url));
+      previewUrls = [];
+    }
+
+    function renderSelectedFiles() {
+      const box = document.getElementById("selected-files-box");
+      const listEl = document.getElementById("selected-files-list");
+      const countEl = document.getElementById("selected-files-count");
+
+      revokePreviewUrls();
+      countEl.textContent = `الملفات المختارة: ${pendingFiles.length}`;
+
+      if (!pendingFiles.length) {
+        box.classList.remove("has-files");
+        listEl.innerHTML = "";
+        return;
+      }
+
+      box.classList.add("has-files");
+      listEl.innerHTML = pendingFiles.map((file, idx) => {
+        const url = URL.createObjectURL(file);
+        previewUrls.push(url);
+        return `
+          <div class="file-chip">
+            <img class="file-thumb" src="${url}" alt="${escapeHtml(file.name)}" />
+            <div class="file-name" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</div>
+            <button type="button" class="file-remove-btn" onclick="removePendingFile(${idx})">حذف الملف</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.handleFilesSelected = function (event) {
+      const added = Array.from(event.target.files || []).filter(f => f.type.startsWith("image/"));
+      if (!added.length) return;
+      pendingFiles = pendingFiles.concat(added);
+      syncFileInputFromPending();
+      renderSelectedFiles();
+    };
+
+    window.removePendingFile = function (index) {
+      pendingFiles = pendingFiles.filter((_, i) => i !== index);
+      syncFileInputFromPending();
+      renderSelectedFiles();
+    };
+
+    window.clearSelectedFiles = function () {
+      pendingFiles = [];
+      document.getElementById("media-file-input").value = "";
+      renderSelectedFiles();
+    };
+
     window.enterAsVisitor = function () {
       isAdmin = false;
       applyRoleUI();
@@ -619,6 +787,20 @@ const firebaseConfig = {
 
     window.closeAdminModal = function () {
       document.getElementById("admin-modal").classList.remove("open");
+    };
+
+    window.stepBack = async function () {
+      if (document.getElementById("admin-modal").classList.contains("open")) {
+        closeAdminModal();
+        return;
+      }
+      if (document.getElementById("admin-panel").classList.contains("open")) {
+        document.getElementById("admin-panel").classList.remove("open");
+        return;
+      }
+      if (document.getElementById("app-screen").style.display === "block") {
+        await window.backToEntry();
+      }
     };
 
     window.confirmAdminEntry = async function () {
@@ -686,12 +868,25 @@ const firebaseConfig = {
       renderApartments();
     };
 
-    function fileToDataURL(file) {
+    function compressImageToDataURL(file, maxWidth = 900, quality = 0.72) {
       return new Promise((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = () => resolve(r.result);
-        r.onerror = reject;
-        r.readAsDataURL(file);
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const scale = Math.min(1, maxWidth / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = err => {
+          URL.revokeObjectURL(url);
+          reject(err);
+        };
+        img.src = url;
       });
     }
 
@@ -700,53 +895,64 @@ const firebaseConfig = {
       const rooms = document.getElementById("rooms-input").value;
       const rawCode = normalizeCode(document.getElementById("code-input").value);
       const rawUrls = document.getElementById("media-url-input").value.trim();
-      const files = Array.from(document.getElementById("media-file-input").files || []);
       const price = document.getElementById("price-input").value.trim();
       const desc = document.getElementById("desc-input").value.trim();
+      const statusEl = document.getElementById("upload-status");
+      const publishBtn = document.getElementById("publish-btn");
 
       if (!desc) {
         alert("يرجى كتابة وصف الشقة.");
         return;
       }
 
-      const list = await fetchApartments();
-      const code = rawCode || generateNextCode(list);
-
-      if (list.some(x => normalizeCode(x.code) === code)) {
-        alert(`رمز الشقة (${code}) مستخدم مسبقاً. أدخل رمزاً آخر أو اتركه فارغاً للتوليد التلقائي.`);
-        return;
-      }
-
-      const media = [];
-      if (rawUrls) {
-        const urls = rawUrls.split(",").map(u => u.trim()).filter(Boolean);
-        for (const src of urls) media.push({ type: detectMediaType(src), src });
-      }
-
-      for (const file of files) {
-        const src = await fileToDataURL(file);
-        media.push({ type: detectMediaType(src, file.type), src });
-      }
-
-      const newId = Date.now();
-      const newItem = { id: newId, code, rooms, media, price, desc };
+      publishBtn.disabled = true;
+      statusEl.textContent = "جاري التحقق من الرمز...";
 
       try {
+        const list = await fetchApartments();
+        const code = rawCode || generateNextCode(list);
+
+        if (list.some(x => normalizeCode(x.code) === code)) {
+          alert(`رمز الشقة (${code}) مستخدم مسبقاً. أدخل رمزاً آخر أو اتركه فارغاً للتوليد التلقائي.`);
+          statusEl.textContent = "";
+          return;
+        }
+
+        const media = [];
+        if (rawUrls) {
+          const urls = rawUrls.split(",").map(u => u.trim()).filter(Boolean);
+          for (const src of urls) media.push({ type: detectMediaType(src), src });
+        }
+
+        for (let i = 0; i < pendingFiles.length; i += 1) {
+          statusEl.textContent = `جاري ضغط الصورة ${i + 1} من ${pendingFiles.length}...`;
+          const compressed = await compressImageToDataURL(pendingFiles[i]);
+          media.push({ type: "image", src: compressed });
+        }
+
+        const newId = Date.now();
+        const newItem = { id: newId, code, rooms, media, price, desc };
+
+        statusEl.textContent = "جاري حفظ العرض...";
         await upsertApartment(newItem);
+
+        albumIndices[newId] = 0;
+        document.getElementById("code-input").value = "";
+        document.getElementById("media-url-input").value = "";
+        document.getElementById("price-input").value = "";
+        document.getElementById("desc-input").value = "";
+        window.clearSelectedFiles();
+        statusEl.textContent = "تم نشر العرض بنجاح.";
+
+        await fetchApartments();
+        renderApartments();
       } catch (err) {
         console.error(err);
-        alert("تعذر حفظ العرض في Firestore (تحقق من قواعد الأمان أو حجم الملفات).");
-        return;
+        statusEl.textContent = "";
+        alert("تعذر حفظ العرض (قد يكون حجم الصور كبيراً على Firestore، جرب تقليل عددها أو استخدام روابط).");
+      } finally {
+        publishBtn.disabled = false;
       }
-
-      albumIndices[newId] = 0;
-      document.getElementById("code-input").value = "";
-      document.getElementById("media-url-input").value = "";
-      document.getElementById("media-file-input").value = "";
-      document.getElementById("price-input").value = "";
-      document.getElementById("desc-input").value = "";
-      await fetchApartments();
-      renderApartments();
     };
 
     window.deleteApartment = async function (id) {
